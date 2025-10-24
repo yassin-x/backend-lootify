@@ -1,0 +1,223 @@
+import { sendEmail } from "../lib/email";
+import { generateToken } from "../lib/generateToken";
+import { db } from "../lib/prisma";
+import { verifiedCodeGenerator } from "../lib/verifiedCodeGenerator";
+import { catchError } from "../utils/CatchError";
+import bcrypt from "bcryptjs";
+
+// User SignUp
+export const signUp = catchError(async (req, res) => {
+  const { email, password, phoneNumber } = req.body;
+
+  // Check if user already exists
+  const existingUser = await db.user.findUnique({ where: { email } });
+
+  if (existingUser) {
+    res.status(400).json({
+      success: false,
+      message: "User already exists",
+      status: "fail",
+    });
+  }
+
+  // logic to hash password would go here
+  const passwordHashed = bcrypt.hashSync(password, 10);
+
+  // logic to create user would go here
+  const { code, expiresTimer } = verifiedCodeGenerator();
+
+  const newUser = await db.user.create({
+    data: {
+      email,
+      password: passwordHashed,
+      phoneNumber,
+      verifiedCode: code,
+      verifiedCodeExpires: expiresTimer,
+    },
+  });
+
+  const { access_token } = generateToken(res, newUser.id);
+  await sendEmail(
+    newUser.email,
+    "Verify your email",
+    `Your verification code is: ${code}\n` +
+      `This code will expire in 10 minutes.\n\n` +
+      `If you did not request this, you can ignore this email.\n` +
+      " Thanks,\nSupport Team"
+  );
+
+  res.status(201).json({
+    success: true,
+    status: "success",
+    message: "User created successfully",
+    data: {
+      user: {
+        ...newUser,
+        password: undefined,
+      },
+      tokens: {
+        access_token,
+      },
+    },
+  });
+});
+
+// User SignIn
+export const signIn = catchError(async (req, res) => {
+  const { email, password } = req.body;
+  // Find user by email
+  const user = await db.user.findUnique({ where: { email } });
+  if (!user) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid email",
+      status: "fail",
+    });
+  }
+
+  const isPasswordValid = bcrypt.compareSync(
+    password,
+    user?.password as string
+  );
+
+  if (!isPasswordValid) {
+    res.status(400).json({
+      success: false,
+      message: "Password is incorrect",
+      status: "fail",
+    });
+  }
+
+  const { access_token } = generateToken(res, user?.id as string);
+
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "User signed in successfully",
+    data: {
+      user: {
+        ...user,
+        password: undefined,
+      },
+      tokens: {
+        access_token,
+      },
+    },
+  });
+});
+
+// Verify email
+export const verifyEmail = catchError(async (req, res) => {
+  const { email, code } = req.body;
+
+  // Find user by email
+  const user = await db.user.findUnique({ where: { email } });
+  if (!user || user.verifiedEmail) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid request",
+      status: "fail",
+    });
+  }
+
+  // Check if code matches and is not expired
+  if (user?.verifiedCode !== code || user?.verifiedCodeExpires! < new Date()) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid or expired verification code",
+      status: "fail",
+    });
+  }
+
+  // Update user's verifiedEmail status
+  await db.user.update({
+    where: { email },
+    data: {
+      verifiedEmail: true,
+      verifiedCode: null,
+      verifiedCodeExpires: null,
+    },
+  });
+
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "Email verified successfully",
+  });
+});
+
+// Resend verification code
+export const resendVerificationCode = catchError(async (req, res) => {
+  const user = req.user;
+
+  if (!user || user.verifiedEmail) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid request",
+      status: "fail",
+    });
+  }
+
+  const { code, expiresTimer } = verifiedCodeGenerator();
+
+  await db.user.update({
+    where: { id: user?.id },
+    data: {
+      verifiedCode: code,
+      verifiedCodeExpires: expiresTimer,
+    },
+  });
+
+  await sendEmail(
+    user?.email as string,
+    "Verify your email",
+    `Your verification code is: ${code}\n` +
+      `This code will expire in 10 minutes.\n\n` +
+      `If you did not request this, you can ignore this email.\n` +
+      " Thanks,\nSupport Team"
+  );
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "Verification code resent successfully",
+  });
+});
+
+// Get user profile
+export const profileUser = catchError(async (req, res) => {
+  const user = req.user;
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "User profile fetched successfully",
+    data: {
+      user,
+    },
+  });
+});
+
+// User SignOut
+export const signOut = catchError(async (req, res) => {
+  res.clearCookie("refresh_token");
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "User signed out successfully",
+  });
+});
+
+// Refresh Token
+export const refreshToken = catchError(async (req, res) => {
+  const user = req.user;
+  const { access_token } = generateToken(res, user?.id as string);
+  res.status(200).json({
+    success: true,
+    status: "success",
+    message: "Token refreshed successfully",
+    data: {
+      tokens: {
+        access_token,
+      },
+    },
+  });
+});
