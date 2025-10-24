@@ -6,6 +6,7 @@ import cors from "cors";
 import { Enviroments } from "./constants/enums";
 import { sanitizeHTML } from "./middleware/sanitizeHTML";
 import globalErrorHandler from "./middleware/globalError";
+import authRoutes from "./routes/auth.routes";
 
 const app = express();
 
@@ -17,10 +18,12 @@ app.use(cookieParser());
 app.use(sanitizeHTML);
 app.use(
   cors({
-    origin: process.env.BASE_URL,
+    origin: process.env.CORS_ORIGIN,
     credentials: true,
   })
 );
+
+app.use("/api/v1/auth", authRoutes);
 
 app.use(globalErrorHandler);
 

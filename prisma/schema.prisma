@@ -6,10 +6,71 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  password            String
+  phoneNumber         String?
+  role                Role      @default(USER)
+  verifiedCode        String?
+  verifiedCodeExpires DateTime?
+  verifiedEmail       Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  Order               Order[]
+}
+
+model Product {
+  id          String     @id @default(cuid())
+  name        String
+  description String
+  image       String
+  price       Float
+  stock       Int
+  inStock     Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  Discount    Discount[]
+}
+
+model Discount {
+  id         String   @id @default(cuid())
+  percentage Float
+  role       Role     @default(USER)
+  productID  String?
+  product    Product? @relation(fields: [productID], references: [id])
+  startDate  DateTime
+  endDate    DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  userID      String
+  user        User        @relation(fields: [userID], references: [id])
+  totalPrice  Float
+  OrderStatus OrderStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+enum Role {
+  USER
+  PREMIUM
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
 }
