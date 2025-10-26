@@ -18,6 +18,7 @@ export const signUp = catchError(async (req, res) => {
       message: "User already exists",
       status: "fail",
     });
+    return;
   }
 
   // logic to hash password would go here
@@ -73,6 +74,7 @@ export const signIn = catchError(async (req, res) => {
       message: "Invalid email",
       status: "fail",
     });
+    return;
   }
 
   const isPasswordValid = bcrypt.compareSync(
@@ -86,6 +88,7 @@ export const signIn = catchError(async (req, res) => {
       message: "Password is incorrect",
       status: "fail",
     });
+    return;
   }
 
   const { access_token } = generateToken(res, user?.id as string);
@@ -118,6 +121,7 @@ export const verifyEmail = catchError(async (req, res) => {
       message: "Invalid request",
       status: "fail",
     });
+    return;
   }
 
   // Check if code matches and is not expired
@@ -127,6 +131,7 @@ export const verifyEmail = catchError(async (req, res) => {
       message: "Invalid or expired verification code",
       status: "fail",
     });
+    return;
   }
 
   // Update user's verifiedEmail status
@@ -156,6 +161,7 @@ export const resendVerificationCode = catchError(async (req, res) => {
       message: "Invalid request",
       status: "fail",
     });
+    return;
   }
 
   const { code, expiresTimer } = verifiedCodeGenerator();
@@ -191,7 +197,8 @@ export const profileUser = catchError(async (req, res) => {
     status: "success",
     message: "User profile fetched successfully",
     data: {
-      user,
+      ...user,
+      password: undefined,
     },
   });
 });

@@ -2,7 +2,7 @@ import { Response } from "express";
 import jwt from "jsonwebtoken";
 export const generateToken = (res: Response, userId: string) => {
   const access_token = jwt.sign(
-    { id: userId },
+    { userId },
     process.env.JWT_ACCESS_SECRET as string,
     {
       expiresIn: "15m",
@@ -11,7 +11,7 @@ export const generateToken = (res: Response, userId: string) => {
 
   const refresh_token = jwt.sign(
     {
-      id: userId,
+      userId,
     },
     process.env.JWT_REFRESH_SECRET as string,
     {

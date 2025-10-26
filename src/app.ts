@@ -7,6 +7,7 @@ import { Enviroments } from "./constants/enums";
 import { sanitizeHTML } from "./middleware/sanitizeHTML";
 import globalErrorHandler from "./middleware/globalError";
 import authRoutes from "./routes/auth.routes";
+import productRoutes from "./routes/product";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use(
 );
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/products", productRoutes);
 
 app.use(globalErrorHandler);
 
