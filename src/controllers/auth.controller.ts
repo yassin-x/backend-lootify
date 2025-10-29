@@ -9,6 +9,14 @@ import bcrypt from "bcryptjs";
 export const signUp = catchError(async (req, res) => {
   const { email, password, phoneNumber } = req.body;
 
+  if (!email || !password || !phoneNumber) {
+    return res.status(400).json({
+      success: false,
+      status: "error",
+      message: "All fields are required",
+    });
+  }
+
   // Check if user already exists
   const existingUser = await db.user.findUnique({ where: { email } });
 
@@ -66,6 +74,15 @@ export const signUp = catchError(async (req, res) => {
 // User SignIn
 export const signIn = catchError(async (req, res) => {
   const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({
+      success: false,
+      status: "error",
+      message: "All fields are required",
+    });
+  }
+
   // Find user by email
   const user = await db.user.findUnique({ where: { email } });
   if (!user) {
@@ -112,6 +129,14 @@ export const signIn = catchError(async (req, res) => {
 // Verify email
 export const verifyEmail = catchError(async (req, res) => {
   const { email, code } = req.body;
+
+  if (!email || !code) {
+    return res.status(400).json({
+      success: false,
+      status: "error",
+      message: "All fields are required",
+    });
+  }
 
   // Find user by email
   const user = await db.user.findUnique({ where: { email } });

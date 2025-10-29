@@ -5,7 +5,11 @@ import { catchError } from "../utils/CatchError";
 
 // get all products controller
 export const getAllProducts = catchError(async (req, res) => {
-  const products = await db.product.findMany();
+  const products = await db.product.findMany({
+    include: {
+      Discount: true,
+    },
+  });
   res.status(200).json({
     success: true,
     status: "success",
@@ -17,7 +21,10 @@ export const getAllProducts = catchError(async (req, res) => {
 // Get Product by ID Controller
 export const getProductById = catchError(async (req, res) => {
   const { id } = req.params;
-  const product = await db.product.findUnique({ where: { id } });
+  const product = await db.product.findUnique({
+    where: { id },
+    include: { Discount: true },
+  });
   res.status(200).json({
     success: true,
     status: "success",
@@ -28,8 +35,15 @@ export const getProductById = catchError(async (req, res) => {
 
 // Create Product Controller
 export const createProduct = catchError(async (req, res) => {
-  const { name, description, price, image, stock, inStock } = req.body;
+  const { name, description, price, image, stock, subDescription } = req.body;
 
+  if (!image || !name || !description || !price || !stock) {
+    return res.status(400).json({
+      success: false,
+      status: "error",
+      message: "All fields are required",
+    });
+  }
   // upload image to Cloudinary
   const upload = await uploadImage(image, CloudinaryFolders.PRODUCTS);
 
@@ -42,14 +56,14 @@ export const createProduct = catchError(async (req, res) => {
   }
 
   // Here you would typically save the product to your database
-  const newProduct = db.product.create({
+  const newProduct = await db.product.create({
     data: {
       name,
       description,
       price,
       image: upload.url as string,
       stock,
-      inStock,
+      subDescription,
     },
   });
 
@@ -64,7 +78,7 @@ export const createProduct = catchError(async (req, res) => {
 // Update Product Controller
 export const updateProduct = catchError(async (req, res) => {
   const { id } = req.params;
-  const { name, description, price, stock, inStock } = req.body;
+  const { name, description, price, stock, subDescription } = req.body;
 
   const product = await db.product.findUnique({
     where: { id },
@@ -85,7 +99,7 @@ export const updateProduct = catchError(async (req, res) => {
       description,
       price,
       stock,
-      inStock,
+      subDescription,
     },
   });
 

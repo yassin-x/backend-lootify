@@ -15,12 +15,15 @@ export const verifyUser = catchError(async (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized - token missing" });
   }
 
-  const decoded = jwt.verify(
-    token,
-    process.env.JWT_ACCESS_SECRET as string
-  ) as JwtPayload & { userId: string };
-
-  if (!decoded || !decoded.userId) {
+  console.log("JWT Token:", token);
+  let decoded: JwtPayload & { userId: string };
+  try {
+    decoded = jwt.verify(
+      token,
+      process.env.JWT_ACCESS_SECRET as string
+    ) as JwtPayload & { userId: string };
+    console.log("Decoded JWT:", decoded);
+  } catch (error) {
     return res.status(401).json({ message: "Unauthorized - invalid token" });
   }
 
@@ -39,5 +42,40 @@ export const verifyAdmin = catchError(async (req, res, next) => {
     return res.status(403).json({ message: "Forbidden - Admins only" });
   }
 
+  next();
+});
+
+export const verifyToken = catchError(async (req, res, next) => {
+  const token = req.cookies.refresh_token;
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized - token missing" });
+  }
+
+  let decoded: JwtPayload & { userId: string };
+  try {
+    decoded = jwt.verify(
+      token,
+      process.env.JWT_REFRESH_SECRET as string
+    ) as JwtPayload & { userId: string };
+  } catch (error) {
+    return res.status(401).json({ message: "Unauthorized - invalid token" });
+  }
+
+  const userId = decoded.userId;
+  if (!userId) {
+    return res
+      .status(401)
+      .json({ message: "Unauthorized - invalid token payload" });
+  }
+
+  const user = await db.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    return res.status(401).json({ message: "Unauthorized - user not found" });
+  }
+
+  req.user = user as User;
   next();
 });
