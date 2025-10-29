@@ -28,16 +28,16 @@ model User {
 }
 
 model Product {
-  id          String     @id @default(cuid())
-  name        String
-  description String
-  image       String
-  price       Float
-  stock       Int
-  inStock     Boolean    @default(true)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  Discount    Discount[]
+  id             String     @id @default(cuid())
+  name           String
+  description    String
+  subDescription Json?
+  image          String
+  price          Float
+  stock          Int
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  Discount       Discount[]
 }
 
 model Discount {
