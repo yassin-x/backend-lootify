@@ -9,6 +9,8 @@ import globalErrorHandler from "./middleware/globalError";
 import authRoutes from "./routes/auth.routes";
 import productRoutes from "./routes/product.routes";
 import discountRoutes from "./routes/discount.routes";
+import AppError from "./utils/AppError";
+import orderRoutes from "./routes/order.routes";
 
 const app = express();
 
@@ -28,6 +30,11 @@ app.use(
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/discounts", discountRoutes);
+app.use("/api/v1/orders", orderRoutes);
+
+app.use((req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+});
 
 app.use(globalErrorHandler);
 

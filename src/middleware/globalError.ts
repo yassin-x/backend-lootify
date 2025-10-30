@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import AppError from "../utils/AppError";
+import { Enviroments } from "../constants/enums";
 
 /**
  * @param err
@@ -67,10 +68,10 @@ const globalErrorHandler = (
 ) => {
   err.statusCode = err.statusCode || 500;
   err.status = err.status || "error";
-  console.log(err);
-  if (process.env.NODE_ENV === "development") {
+  // console.log(err);
+  if (process.env.NODE_ENV === Enviroments.DEV) {
     sendErrorDev(err, res);
-  } else if (process.env.NODE_ENV === "production") {
+  } else if (process.env.NODE_ENV === Enviroments.PROD) {
     let error = { ...err };
     if (err.name === "CastError") error = handleCastErrorDB(err);
     if (err.code === 11000) error = handleDuplicateFieldsDB(err);

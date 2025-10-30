@@ -15,14 +15,12 @@ export const verifyUser = catchError(async (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized - token missing" });
   }
 
-  console.log("JWT Token:", token);
   let decoded: JwtPayload & { userId: string };
   try {
     decoded = jwt.verify(
       token,
       process.env.JWT_ACCESS_SECRET as string
     ) as JwtPayload & { userId: string };
-    console.log("Decoded JWT:", decoded);
   } catch (error) {
     return res.status(401).json({ message: "Unauthorized - invalid token" });
   }
