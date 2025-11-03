@@ -1,15 +1,23 @@
 import { CloudinaryFolders } from "../constants/enums";
 import { deleteImage, uploadImage } from "../lib/cloudinary";
 import { db } from "../lib/prisma";
+import redis from "../lib/redis";
 import { catchError } from "../utils/CatchError";
 
 // get all products controller
 export const getAllProducts = catchError(async (req, res) => {
-  const products = await db.product.findMany({
-    include: {
-      Discount: true,
-    },
-  });
+  const products = await redis.get("products");
+
+  if (!products) {
+    const productsDB = await db.product.findMany({
+      include: {
+        Discount: true,
+      },
+    });
+
+    await redis.set("products", JSON.stringify(productsDB));
+  }
+
   res.status(200).json({
     success: true,
     status: "success",
@@ -67,6 +75,8 @@ export const createProduct = catchError(async (req, res) => {
     },
   });
 
+  await redis.set("products", JSON.stringify(await db.product.findMany()));
+
   res.status(201).json({
     success: true,
     status: "success",
@@ -103,6 +113,8 @@ export const updateProduct = catchError(async (req, res) => {
     },
   });
 
+  await redis.set("products", JSON.stringify(await db.product.findMany()));
+
   res.status(200).json({
     success: true,
     status: "success",
@@ -132,6 +144,8 @@ export const deleteProduct = catchError(async (req, res) => {
   await db.product.delete({
     where: { id },
   });
+
+  await redis.set("products", JSON.stringify(await db.product.findMany()));
 
   res.status(200).json({
     success: true,
