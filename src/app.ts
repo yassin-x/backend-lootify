@@ -1,3 +1,4 @@
+import dotenv from "dotenv";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -12,6 +13,7 @@ import discountRoutes from "./routes/discount.routes";
 import AppError from "./utils/AppError";
 import orderRoutes from "./routes/order.routes";
 
+dotenv.config();
 const app = express();
 
 app.use(helmet());
@@ -24,6 +26,7 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN,
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 

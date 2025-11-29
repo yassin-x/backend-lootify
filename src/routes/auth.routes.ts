@@ -18,7 +18,7 @@ router.post("/signin", signIn);
 router.post("/verify-email", verifyUser, verifyEmail);
 router.post("/resend-code", verifyUser, resendVerificationCode);
 router.post("/signout", verifyUser, signOut);
-router.post("/refresh-token", verifyToken, refreshToken);
+router.get("/refresh-token", verifyToken, refreshToken);
 
 const authRoutes = router;
 export default authRoutes;

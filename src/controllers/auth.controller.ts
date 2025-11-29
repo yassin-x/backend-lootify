@@ -7,13 +7,13 @@ import bcrypt from "bcryptjs";
 
 // User SignUp
 export const signUp = catchError(async (req, res) => {
-  const { email, password, phoneNumber } = req.body;
+  const { email, password, phoneNumber, fname, lname } = req.body;
 
-  if (!email || !password || !phoneNumber) {
+  if (!email || !password || !phoneNumber || !fname || !lname) {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "جميع الحقول مطلوبة",
     });
   }
 
@@ -23,7 +23,7 @@ export const signUp = catchError(async (req, res) => {
   if (existingUser) {
     res.status(400).json({
       success: false,
-      message: "User already exists",
+      message: "المستخدم موجود بالفعل",
       status: "fail",
     });
     return;
@@ -38,8 +38,10 @@ export const signUp = catchError(async (req, res) => {
   const newUser = await db.user.create({
     data: {
       email,
+      first_name: fname,
+      last_name: lname,
       password: passwordHashed,
-      phoneNumber,
+      phone_number: phoneNumber,
       verifiedCode: code,
       verifiedCodeExpires: expiresTimer,
     },
@@ -48,17 +50,17 @@ export const signUp = catchError(async (req, res) => {
   const { access_token } = generateToken(res, newUser.id);
   await sendEmail(
     newUser.email,
-    "Verify your email",
-    `Your verification code is: ${code}\n` +
-      `This code will expire in 10 minutes.\n\n` +
-      `If you did not request this, you can ignore this email.\n` +
-      " Thanks,\nSupport Team"
+    "تحقق من الحساب الخاص بك",
+    `كود التحقق: ${code}\n` +
+      `سينتهي هذا الكود خلال 10 دقائق.\n\n` +
+      `إذا لم تطلب هذا، يمكنك تجاهل هذا البريد الإلكتروني.\n` +
+      "شكرا، فريق الدعم"
   );
 
   res.status(201).json({
     success: true,
     status: "success",
-    message: "User created successfully",
+    message: "تم انشاء الحساب بنجاح",
     data: {
       user: {
         ...newUser,
@@ -79,7 +81,7 @@ export const signIn = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "جميع  الحقول مطلوبة",
     });
   }
 
@@ -88,7 +90,7 @@ export const signIn = catchError(async (req, res) => {
   if (!user) {
     res.status(400).json({
       success: false,
-      message: "Invalid email",
+      message: "المستخدم غير موجود",
       status: "fail",
     });
     return;
@@ -102,7 +104,7 @@ export const signIn = catchError(async (req, res) => {
   if (!isPasswordValid) {
     res.status(400).json({
       success: false,
-      message: "Password is incorrect",
+      message: "كلمة المرور غير صحيحة",
       status: "fail",
     });
     return;
@@ -113,7 +115,7 @@ export const signIn = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "User signed in successfully",
+    message: "تم تسجيل الدخول بنجاح",
     data: {
       user: {
         ...user,
@@ -128,13 +130,14 @@ export const signIn = catchError(async (req, res) => {
 
 // Verify email
 export const verifyEmail = catchError(async (req, res) => {
-  const { email, code } = req.body;
+  const { code } = req.body;
+  const email = req.user?.email;
 
-  if (!email || !code) {
+  if (!code) {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "كود التحقق مطلوب",
     });
   }
 
@@ -143,7 +146,7 @@ export const verifyEmail = catchError(async (req, res) => {
   if (!user || user.verifiedEmail) {
     res.status(400).json({
       success: false,
-      message: "Invalid request",
+      message: "المستخدم غير موجود",
       status: "fail",
     });
     return;
@@ -153,14 +156,14 @@ export const verifyEmail = catchError(async (req, res) => {
   if (user?.verifiedCode !== code || user?.verifiedCodeExpires! < new Date()) {
     res.status(400).json({
       success: false,
-      message: "Invalid or expired verification code",
+      message: "كود التحقق خطئ او منتهي",
       status: "fail",
     });
     return;
   }
 
   // Update user's verifiedEmail status
-  await db.user.update({
+  const updatedUser = await db.user.update({
     where: { email },
     data: {
       verifiedEmail: true,
@@ -172,7 +175,13 @@ export const verifyEmail = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "Email verified successfully",
+    message: "تم التحقق من الحساب بنجاح",
+    data: {
+      user: {
+        ...updatedUser,
+        password: undefined,
+      },
+    },
   });
 });
 
@@ -183,7 +192,7 @@ export const resendVerificationCode = catchError(async (req, res) => {
   if (!user || user.verifiedEmail) {
     res.status(400).json({
       success: false,
-      message: "Invalid request",
+      message: "المستخدم غير موجود",
       status: "fail",
     });
     return;
@@ -201,16 +210,16 @@ export const resendVerificationCode = catchError(async (req, res) => {
 
   await sendEmail(
     user?.email as string,
-    "Verify your email",
-    `Your verification code is: ${code}\n` +
-      `This code will expire in 10 minutes.\n\n` +
-      `If you did not request this, you can ignore this email.\n` +
-      " Thanks,\nSupport Team"
+    "تحقق من الحساب الخاص بك",
+    `كود التحقق: ${code}\n` +
+      `سينتهي هذا الكود خلال 10 دقائق.\n\n` +
+      `إذا لم تطلب هذا، يمكنك تجاهل هذا البريد الإلكتروني.\n` +
+      "شكرا، فريق الدعم"
   );
   res.status(200).json({
     success: true,
     status: "success",
-    message: "Verification code resent successfully",
+    message: "تم ارسال رمز التحقق بنجاح",
   });
 });
 
@@ -220,10 +229,12 @@ export const profileUser = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "User profile fetched successfully",
+    message: "تم استرجاع الملف الشخصي بنجاح",
     data: {
-      ...user,
-      password: undefined,
+      user: {
+        ...user,
+        password: undefined,
+      },
     },
   });
 });
@@ -234,7 +245,7 @@ export const signOut = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "User signed out successfully",
+    message: "تم تسجيل الخروج بنجاح",
   });
 });
 
@@ -245,7 +256,7 @@ export const refreshToken = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "Token refreshed successfully",
+    message: "تم تحديث الجلسة بنجاح",
     data: {
       tokens: {
         access_token,
