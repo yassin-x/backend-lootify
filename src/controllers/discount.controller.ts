@@ -12,7 +12,7 @@ export const getDiscounts = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: discounts,
-    message: "Discounts retrieved successfully",
+    message: "تم الحصول على جميع الخصومات بنجاح",
   });
 });
 
@@ -25,7 +25,7 @@ export const createDiscount = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "جميع الحقول مطلوبة",
     });
   }
 
@@ -36,7 +36,7 @@ export const createDiscount = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "End date must be after start date",
+      message: "يجب ان يكون تاريخ البدء قبل تاريخ النهاية",
     });
   }
 
@@ -45,7 +45,7 @@ export const createDiscount = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Product not found",
+      message: "المنتج غير موجود",
     });
   }
 
@@ -63,7 +63,7 @@ export const createDiscount = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: newDiscount,
-    message: "Discount created successfully",
+    message: "تم انشاء الخصم بنجاح",
   });
 });
 
@@ -77,7 +77,7 @@ export const updateDiscount = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "At least one field is required to update",
+      message: "جميع الحقول مطلوبة",
     });
   }
 
@@ -87,7 +87,7 @@ export const updateDiscount = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Discount not found",
+      message: "الخصم غير موجود",
     });
   }
   let startDateObj;
@@ -100,7 +100,7 @@ export const updateDiscount = catchError(async (req, res) => {
       return res.status(400).json({
         success: false,
         status: "error",
-        message: "End date must be after start date",
+        message: "يجب ان يكون تاريخ النهاية بعد تاريخ البدء",
       });
     }
   }
@@ -119,7 +119,7 @@ export const updateDiscount = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: updatedDiscount,
-    message: "Discount updated successfully",
+    message: "تم تحديث الخصم بنجاح",
   });
 });
 
@@ -131,13 +131,13 @@ export const deleteDiscount = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Discount not found",
+      message: "الخصم غير موجود",
     });
   }
   await db.discount.delete({ where: { id } });
   res.status(200).json({
     success: true,
     status: "success",
-    message: "Discount deleted successfully",
+    message: "تم حذف الخصم بنجاح",
   });
 });

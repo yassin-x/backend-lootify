@@ -14,7 +14,7 @@ export const getUserOrders = catchError(async (req, res) => {
   return res.status(200).json({
     success: true,
     status: "success",
-    message: "Orders retrieved successfully",
+    message: "تم استرجاع الطلبات بنجاح",
     data: orders,
   });
 });
@@ -32,14 +32,14 @@ export const getOrderById = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Order not found",
+      message: "الطلب غير موجود",
     });
   }
 
   return res.status(200).json({
     success: true,
     status: "success",
-    message: "Order retrieved successfully",
+    message: "تم استرجاع الطلب بنجاح",
     data: order,
   });
 });
@@ -52,7 +52,7 @@ export const createOrder = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "الحقول مطلوبة",
     });
   }
 
@@ -93,7 +93,7 @@ export const createOrder = catchError(async (req, res) => {
   return res.status(201).json({
     success: true,
     status: "success",
-    message: "Order created successfully",
+    message: "تم انشاء الطلب بنجاح",
     data: newOrder,
   });
 });
@@ -111,7 +111,7 @@ export const updateOrderStatus = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Order not found",
+      message: "الطلب غير موجود",
     });
   }
 
@@ -122,7 +122,7 @@ export const updateOrderStatus = catchError(async (req, res) => {
   return res.status(200).json({
     success: true,
     status: "success",
-    message: "Order status updated successfully",
+    message: "الطلب تم تحديثه بنجاح",
     data: updatedOrder,
   });
 });

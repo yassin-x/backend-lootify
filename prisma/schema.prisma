@@ -10,14 +10,19 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Connection URL moved to prisma.config.ts. See https://pris.ly/d/config-datasource
+  // Configure the database URL for migrations in prisma.config.ts and pass adapter or accelerateUrl
+  // to the PrismaClient constructor as described in:
+  // https://pris.ly/d/config-datasource and https://pris.ly/d/prisma7-client-config
 }
 
 model User {
   id                  String    @id @default(cuid())
   email               String    @unique
+  first_name          String
+  last_name           String
   password            String
-  phoneNumber         String?
+  phone_number        String?
   role                Role      @default(USER)
   verifiedCode        String?
   verifiedCodeExpires DateTime?

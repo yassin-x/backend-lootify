@@ -22,7 +22,7 @@ export const getAllProducts = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: products,
-    message: "Products retrieved successfully",
+    message: "المنتجات المتاحة",
   });
 });
 
@@ -37,7 +37,7 @@ export const getProductById = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: product,
-    message: "Product retrieved successfully",
+    message: "تم العثور على المنتج بنجاح",
   });
 });
 
@@ -49,7 +49,7 @@ export const createProduct = catchError(async (req, res) => {
     return res.status(400).json({
       success: false,
       status: "error",
-      message: "All fields are required",
+      message: "جميع الحقول مطلوبة",
     });
   }
   // upload image to Cloudinary
@@ -81,7 +81,7 @@ export const createProduct = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: newProduct,
-    message: "Product created successfully",
+    message: "تم انشاء المنتج بنجاح",
   });
 });
 
@@ -119,7 +119,7 @@ export const updateProduct = catchError(async (req, res) => {
     success: true,
     status: "success",
     data: updatedProduct,
-    message: "Product updated successfully",
+    message: "تم تحديث المنتج بنجاح",
   });
 });
 
@@ -134,7 +134,7 @@ export const deleteProduct = catchError(async (req, res) => {
     return res.status(404).json({
       success: false,
       status: "error",
-      message: "Product not found",
+      message: "المنتج غير موجود",
     });
   }
 
@@ -150,6 +150,6 @@ export const deleteProduct = catchError(async (req, res) => {
   res.status(200).json({
     success: true,
     status: "success",
-    message: "Product deleted successfully",
+    message: "تم حذف المنتج بنجاح",
   });
 });
